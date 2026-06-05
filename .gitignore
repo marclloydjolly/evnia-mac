@@ -1,0 +1,9 @@
+# Build artifacts
+Evnia KVM.app/
+*.zip
+
+# macOS
+.DS_Store
+
+# Editor / tooling
+.claude/
