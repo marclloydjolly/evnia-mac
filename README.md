@@ -62,30 +62,42 @@ open "Evnia KVM.app"
 
 Menu-bar only (no Dock icon). Click the keyboard icon:
 
-- **Switch to Work MacBook (USB-C)** / **Switch to Xbox Series X (HDMI 1)** —
-  one click. The Home MacBook entry is marked "this Mac".
-- The current source shows as **“Showing — …”** with a checkmark.
-- **All inputs ▸** — raw input picker (DisplayPort, USB-C, HDMI 1, HDMI 2) in
-  case a code differs on your unit.
+- One row per input, each labelled with the name you gave it (**Switch to …**),
+  showing the connector in brackets. The current source reads **“Showing — …”**
+  with a checkmark; the input this Mac is on is marked "this Mac".
+- **Preferences…** (⌘,) — rename inputs and set roles (see below).
 
 To get bidirectional Mac↔Mac switching, build and run it on the **Work
-MacBook** too, and tell it that its own input is USB-C:
+MacBook** too, then in its Preferences set **This Mac is on → USB-C**.
+
+## Configuring the inputs (Preferences)
+
+Open **Preferences…** from the menu (⌘,). No rebuild needed:
+
+- **Name each input** — type a friendly name for DisplayPort / USB-C / HDMI 1 /
+  HDMI 2 (leave blank to fall back to the default). These names appear
+  throughout the menu.
+- **This Mac is on** — which input this machine is plugged into (marks its row
+  "this Mac"). Set this to **USB-C** on the Work MacBook.
+- **F13 swaps to** — which input the hotkey jumps to. On the Home Mac that's the
+  Work Mac; on the Work Mac, set it back to the Home Mac.
+
+### Advanced: editing via `defaults`
+
+The same settings are plain UserDefaults if you prefer the command line
+(restart the app after). Names are keyed by input code — `label_15`,
+`label_21`, `label_17`, `label_18`:
 
 ```bash
-defaults write com.marcjolly.evniakvm selfInput -int 21   # run this on the Work MacBook
+defaults write com.marcjolly.evniakvm label_17 -string "Living Room PC"
 ```
 
-## Configuring the inputs
-
-Defaults: Home MacBook = `15`, Work MacBook = `21`, Xbox Series X = `17`, and
-`selfInput` = `15` (which input *this* Mac is on). Override without rebuilding,
-then restart the app:
+Roles are separate keys — `selfInput` (this Mac's input) and `toggleTarget`
+(F13 destination), each an input code:
 
 ```bash
-defaults write com.marcjolly.evniakvm homeMacInput -int 15
-defaults write com.marcjolly.evniakvm workMacInput -int 21
-defaults write com.marcjolly.evniakvm xboxInput    -int 17
-defaults write com.marcjolly.evniakvm selfInput    -int 15
+defaults write com.marcjolly.evniakvm selfInput    -int 21   # e.g. the Work Mac
+defaults write com.marcjolly.evniakvm toggleTarget -int 15   # F13 -> Home Mac
 ```
 
 Input codes (VCP 0x60) on this monitor: DisplayPort = 15, USB-C = 21,
